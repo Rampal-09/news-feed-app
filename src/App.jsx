@@ -5,9 +5,6 @@ import CategoryFilter from "./components/CategoryFilter";
 import ArticleList from "./components/ArticleList";
 import Pagination from "./components/Pagination";
 
-const API_KEY = import.meta.env.VITE_NEWS_API_KEY;
-const API_BASE = import.meta.env.VITE_NEWS_API_URL;
-
 export default function App() {
   const [theme, setTheme] = useState("light");
 
@@ -27,15 +24,12 @@ export default function App() {
       setError("");
       try {
         const q = encodeURIComponent(query + (category ? ` ${category}` : ""));
+        const res = await fetch(
+          `/.netlify/functions/getNews?q=${q}&page=${page}`
+        );
 
-        const url = `${API_BASE}/search?q=${q}&token=${API_KEY}&lang=en&page=${page}&max=${pageSize}`;
-
-        const res = await fetch(url);
-        if (!res.ok) {
-          const txt = await res.text();
-          throw new Error(`Network error: ${res.status} ${txt}`);
-        }
         const data = await res.json();
+        console.log("📦 Data from Netlify function:", data);
 
         setArticles(data.articles || data.results || []);
         const total =
